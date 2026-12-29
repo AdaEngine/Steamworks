@@ -1,9 +1,16 @@
 {
-  "revision": 1,
+  "revision": 2,
   "namespace": "SteamAchievements",
   "methods": [
     { "name": "isAvailable", "parameters": [], "result": "bool", "documentation": "Whether the game process has an active Steamworks session." },
     { "name": "unlockAchievement", "parameters": [{ "name": "name", "type": "string" }], "result": "string", "documentation": "Request an unlock by its published Steam achievement API name." },
-    { "name": "achievementStatus", "parameters": [{ "name": "name", "type": "string" }], "result": "string", "documentation": "Current status of this achievement request in the game session." }
+    { "name": "achievementStatus", "parameters": [{ "name": "name", "type": "string" }], "result": "string", "documentation": "Current status of this achievement request in the game session." },
+    { "name": "coopState", "parameters": [], "result": "string", "documentation": "Current state of the Steam co-op session." },
+    { "name": "createLobby", "parameters": [], "result": "bool", "documentation": "Request an invite-only Steam lobby for two players." },
+    { "name": "isLobbyHost", "parameters": [], "result": "bool", "documentation": "Whether this player owns the current lobby." },
+    { "name": "inviteFriend", "parameters": [], "result": "string", "documentation": "Open the Steam Overlay friend invite dialog for a waiting host." },
+    { "name": "leaveLobby", "parameters": [], "result": "bool", "documentation": "Leave the active lobby or cancel the pending lobby request." },
+    { "name": "sendCoopText", "parameters": [{ "name": "text", "type": "string" }], "result": "bool", "documentation": "Send reliable gameplay text to the connected player, up to 256 UTF-8 bytes." },
+    { "name": "receiveCoopText", "parameters": [], "result": "string", "documentation": "Read the next gameplay message. An empty string means the queue is empty." }
   ]
 }

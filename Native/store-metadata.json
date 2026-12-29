@@ -1,15 +1,16 @@
 {
   "title": "Steamworks",
-  "description": "Award Steam achievements in Windows x64 AdaScript games. Install the ZIP under Project Settings → Native Extensions. Open Configure, enter your Steam App ID and choose your Steamworks SDK folder. Requires Ada Studio with native extension ABI v2. Release compatibility and setup are documented in the guide.",
+  "description": "Award Steam achievements and invite a friend to a private two-player co-op lobby in Windows x64 AdaScript games. Install the ZIP under Project Settings → Native Extensions. Open Configure, enter your Steam App ID and choose your Steamworks SDK folder. Requires Ada Studio with native extension ABI v2.",
   "authorName": "AdaEngine",
   "license": "MIT",
   "category": "tools",
   "assetType": "addon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "tags": [
     "steam",
     "steamworks",
     "achievements",
+    "multiplayer",
     "windows",
     "adascript"
   ],

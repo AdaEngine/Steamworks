@@ -23,6 +23,14 @@ static void status(AdaLoadedExtension *plugin, const char *method, const char *n
           memcmp(bytes, expected, result.byte_count) == 0, expected);
 }
 
+static void coop_status(AdaLoadedExtension *plugin, const char *expected) {
+    AdaExtensionValueV1 result = {0};
+    uint8_t bytes[64];
+    check(ada_extension_invoke(plugin, "coopState", NULL, 0, &result, bytes, sizeof(bytes)) == 0 &&
+          result.type == ADA_EXTENSION_STRING && result.byte_count == strlen(expected) &&
+          memcmp(bytes, expected, result.byte_count) == 0, "co-op reports its capability independently of achievements");
+}
+
 static int value(HMODULE library, const char *name) {
     FARPROC pointer = GetProcAddress(library, name);
     int (*function)(void);
@@ -43,12 +51,13 @@ int wmain(int argc, wchar_t **argv) {
         .integers = &setting, .integer_count = 1
     };
     int32_t failure = 0;
-    AdaLoadedExtension *plugin = ada_extension_open((const uint16_t *)argv[2], "adaengine.steamworks", 1, ADA_EXTENSION_ABI_V2, &host, &failure);
+    AdaLoadedExtension *plugin = ada_extension_open((const uint16_t *)argv[2], "adaengine.steamworks", 2, ADA_EXTENSION_ABI_V2, &host, &failure);
     check(plugin != NULL, "negotiate the native extension ABI");
     check((GetFileAttributesW(L"steam_appid.txt") != INVALID_FILE_ATTRIBUTES) == developer, "developer file is mode scoped");
     AdaExtensionValueV1 available = {0};
     check(ada_extension_invoke(plugin, "isAvailable", NULL, 0, &available, NULL, 0) == 0 &&
           available.type == ADA_EXTENSION_BOOL && available.integer == 1, "available");
+    coop_status(plugin, "unavailable");
     status(plugin, "achievementStatus", "FIRST_CRYSTALS", "idle");
     status(plugin, "unlockAchievement", "FIRST_CRYSTALS", "pending");
     status(plugin, "achievementStatus", "FIRST_CRYSTALS", "pending");

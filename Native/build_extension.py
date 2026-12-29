@@ -23,7 +23,8 @@ def build(output: Path, engine_root: Path) -> None:
         include = engine_root / "Sources/CAdaNativeExtension/include"
         subprocess.run(
             ["cl", "/nologo", "/W4", "/WX", "/O2", "/Brepro", "/MT", "/std:c11", "/LD", f"/I{include}",
-             str(HERE / "steamworks.c"), f"/Fe:{work / 'ada_steamworks.dll'}", "/link", "/MACHINE:X64"],
+             str(HERE / "steamworks.c"), str(HERE / "steam_coop.c"), f"/Fe:{work / 'ada_steamworks.dll'}",
+             "/link", "/MACHINE:X64", "shell32.lib"],
             cwd=work, check=True,
         )
         shutil.copyfile(work / "ada_steamworks.dll", windows / "ada_steamworks.dll")

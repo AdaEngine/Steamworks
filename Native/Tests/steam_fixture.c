@@ -19,6 +19,9 @@ static int stores;
 static int closed;
 static bool pending;
 static Stored result = {73, 1};
+#ifdef COOP_FIXTURE
+bool fixture_coop_next(int32_t *code, void **data, int32_t *size);
+#endif
 
 __declspec(dllexport) int SteamAPI_InitFlat(void *message) {
     (void)message;
@@ -41,6 +44,10 @@ __declspec(dllexport) bool SteamAPI_ISteamUserStats_StoreStats(void *stats) {
 __declspec(dllexport) void SteamAPI_ManualDispatch_Init(void) {}
 __declspec(dllexport) void SteamAPI_ManualDispatch_RunFrame(int32_t pipe) { (void)pipe; }
 __declspec(dllexport) bool SteamAPI_ManualDispatch_GetNextCallback(int32_t pipe, Callback *callback) {
+#ifdef COOP_FIXTURE
+    callback->user = 0;
+    if (pipe == 1 && fixture_coop_next(&callback->code, &callback->payload, &callback->size)) return true;
+#endif
     if (!pending || pipe != 1) return false;
     pending = false;
     *callback = (Callback){0, 1102, &result, sizeof(result)};

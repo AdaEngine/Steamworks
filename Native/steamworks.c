@@ -1,6 +1,7 @@
 #define ADA_EXTENSION_BUILD 1
 #define ADA_EXTENSION_BUILD_V2 1
 #include "AdaNativeExtension.h"
+#include "steam_coop.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -43,6 +44,7 @@ typedef struct SteamFunctions {
 
 typedef struct Session {
     SteamFunctions steam;
+    SteamCoop *coop;
     void *stats;
     int32_t pipe;
     uint32_t app_id;
@@ -57,7 +59,7 @@ typedef struct Session {
 
 _Static_assert(sizeof(Callback) == 24, "Steamworks Win64 callback ABI");
 
-static bool lookup(HMODULE library, const char *name, void *target) {
+static bool lookup(void *library, const char *name, void *target) {
     FARPROC pointer = GetProcAddress(library, name);
     if (!pointer) return false;
     memcpy(target, &pointer, sizeof(pointer));
@@ -137,6 +139,7 @@ static bool activate(Session *session, const AdaExtensionHostV2 *host) {
         return false;
     }
     session->steam.initialize_dispatch();
+    session->coop = steam_coop_start(library, lookup, utils, session->pipe, host->run_mode == ADA_EXTENSION_RUN_EXPORTED);
     return true;
 }
 
@@ -165,14 +168,16 @@ static void receive_result(Session *session, const Callback *callback) {
 static void tick(void *context) {
     Session *session = context;
     if (!session->active) return;
+    uint64_t now = GetTickCount64();
     session->steam.run_frame(session->pipe);
     for (int i = 0; i < CALLBACK_LIMIT; ++i) {
         Callback callback;
         if (!session->steam.next_callback(session->pipe, &callback)) break;
         receive_result(session, &callback);
+        steam_coop_callback(session->coop, callback.code, callback.payload, callback.size, now);
         session->steam.free_callback(session->pipe);
     }
-    uint64_t now = GetTickCount64();
+    steam_coop_tick(session->coop, now);
     if (session->deadline && now >= session->deadline) {
         replace_status(session, STORING, FAILED);
         replace_status(session, QUEUED, FAILED);
@@ -263,8 +268,10 @@ static int32_t invoke(void *context, const char *method, const AdaExtensionValue
         return 0;
     }
     bool request = strcmp(method, "unlockAchievement") == 0;
-    if ((!request && strcmp(method, "achievementStatus") != 0) ||
-        count != 1 || arguments[0].type != ADA_EXTENSION_STRING) return 1;
+    if (!request && strcmp(method, "achievementStatus") != 0) {
+        return steam_coop_invoke(session->coop, method, arguments, count, result, buffer, capacity);
+    }
+    if (count != 1 || !arguments || arguments[0].type != ADA_EXTENSION_STRING) return 1;
     const char *text = state_name(achievement_status(session, request, &arguments[0]));
     uint32_t size = (uint32_t)strlen(text);
     if (!buffer || size > capacity) return 1;
@@ -275,6 +282,7 @@ static int32_t invoke(void *context, const char *method, const AdaExtensionValue
 
 static void end_session(void *context) {
     Session *session = context;
+    steam_coop_stop(session->coop);
     if (session->active) session->steam.shutdown();
     if (session->developer_path) {
         DeleteFileW(session->developer_path);
@@ -294,7 +302,7 @@ int32_t ada_plugin_init_v2(const AdaExtensionHostV2 *host, AdaExtensionV1 *exten
           "Steamworks is unavailable. Check the Steam client, game access, and configured App ID.\n", stderr);
     *extension = (AdaExtensionV1){
         .struct_size = sizeof(*extension), .abi_version = ADA_EXTENSION_ABI_V2,
-        .package_id = "adaengine.steamworks", .api_revision = 1, .context = session,
+        .package_id = "adaengine.steamworks", .api_revision = 2, .context = session,
         .invoke = invoke, .shutdown = end_session, .tick = tick
     };
     return 0;
