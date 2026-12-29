@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "adaengine.steamworks",
+  "name": "Steamworks",
+  "version": "1.0.0",
+  "abiVersion": 2,
+  "api": "api.json",
+  "windowsX64": {
+    "library": "bin/windows-x64/ada_steamworks.dll",
+    "dependencies": [],
+    "localDependencies": [
+      {
+        "path": "bin/windows-x64/steam_api64.dll",
+        "label": {
+          "en": "Steamworks SDK",
+          "ru": "Steamworks SDK"
+        },
+        "sourcePath": "redistributable_bin/win64/steam_api64.dll"
+      }
+    ]
+  },
+  "integerSettings": [
+    {
+      "id": "appID",
+      "label": {
+        "en": "Steam App ID",
+        "ru": "Steam App ID"
+      },
+      "minimum": 1,
+      "maximum": 4294967295
+    }
+  ]
+}
